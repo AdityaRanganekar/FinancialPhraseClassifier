@@ -5,8 +5,8 @@ on:
     branches:
       - main
     paths-ignore:
-    - 'README.md'
-    - 'research/**'
+      - 'README.md'
+      - 'research/**'
 
 jobs:
   integration:
@@ -14,10 +14,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      - name: Lint and Test
-        run: echo "Linting passed"
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies and test tools
+        run: |
+          pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir -r requirements.txt
+          pip install --no-cache-dir flake8 pytest httpx
+
+      - name: Lint with flake8
+        run: flake8 src tests app.py main.py --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Run offline behavioral test suite
+        run: pytest tests/ -v
 
   build-and-push:
     name: Continuous Delivery
@@ -25,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v2
@@ -37,7 +52,7 @@ jobs:
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
-      
+
       - name: Download Latest Model from S3
         run: |
           mkdir -p artifacts/model_trainer/finbert-model
@@ -51,7 +66,7 @@ jobs:
         run: |
           docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
-          
+
           cat <<EOF > Dockerrun.aws.json
           {
             "AWSEBDockerrunVersion": "1",

@@ -1,4 +1,7 @@
+.env
+.env.*
 venv/
+*.egg-info/
 FinancialPhraseClassifier.egg-info/
 .vscode/
 artifacts/
@@ -6,3 +9,7 @@ artifacts/
 logs/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+mlflow.db
+mlruns/
+*_TECHNICAL_DOSSIER.md

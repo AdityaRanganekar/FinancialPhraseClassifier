@@ -1,19 +1,24 @@
 import sys
 from src.logger.logger import logger
 
+
 class PhraserException(Exception):
-    def __init__(self,error_message,error_details:sys):
+    def __init__(self, error_message, error_details=sys):
+        super().__init__(error_message)
         self.error_message = error_message
-        _,_,exc_tb = error_details.exc_info()
-        
-        self.lineno=exc_tb.tb_lineno
-        self.file_name=exc_tb.tb_frame.f_code.co_filename 
-    
+        _, _, exc_tb = error_details.exc_info()
+
+        self.lineno = exc_tb.tb_lineno if exc_tb else None
+        self.file_name = exc_tb.tb_frame.f_code.co_filename if exc_tb else "unknown"
+
     def __str__(self):
-        return "Error occured in python script name [{0}] line number [{1}] error message [{2}]".format(
-        self.file_name, self.lineno, str(self.error_message))
-        
-if __name__=='__main__':
+        return (
+            "Error occured in python script name [{0}] line number [{1}] "
+            "error message [{2}]"
+        ).format(self.file_name, self.lineno, str(self.error_message))
+
+
+if __name__ == "__main__":
     try:
         logger.info("Enter the try block")
         a = 1 / 0
